@@ -1,0 +1,44 @@
+services:
+  server:
+    build:
+      context: './server'
+      dockerfile: Dockerfile
+    container_name: ai_debate_server
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - CLERK_SECRET_KEY=${CLERK_SECRET_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - CLERK_WEBHOOK_SIGNING_SECRET=${CLERK_WEBHOOK_SIGNING_SECRET}
+      - CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY}
+      - CLIENT_APP_URL=${CLIENT_APP_URL}
+      - PORT=${PORT}
+    networks:
+      - ai_debate_network
+
+  client:
+    build:
+      context: './client'
+      dockerfile: Dockerfile
+      args:
+        - VITE_CLERK_PUBLISHABLE_KEY=${VITE_CLERK_PUBLISHABLE_KEY}
+        - VITE_API_URL=${VITE_API_URL}
+        - VITE_SERVER_APP_URL=${VITE_SERVER_APP_URL}
+    container_name: ai_debate_client
+    restart: always
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_URL=${VITE_API_URL}
+      - VITE_SERVER_APP_URL=${VITE_SERVER_APP_URL}
+      - VITE_CLERK_PUBLISHABLE_KEY=${VITE_CLERK_PUBLISHABLE_KEY}
+    depends_on:
+      - server
+    networks:
+      - ai_debate_network
+
+networks:
+  ai_debate_network:
+    driver: bridge
